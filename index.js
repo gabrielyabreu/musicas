@@ -1,3 +1,4 @@
+
 import express from "express"
 import cors from "cors"
 import mysql2 from "mysql2"
@@ -14,20 +15,40 @@ const sql = mysql2.createPool({
     database: process.env.NOME_BANCO
 })
 
-
-app.get("/", (request, response) => { 
+app.get("/", (request, response) => {
     const comandoSelect = "SELECT * FROM musicas_gabrielysabreu;"
 
-    sql.query(comandoSelect, (error, data) => { 
-        if(error){
+    sql.query(comandoSelect, (error, data) => {
+        if (error) {
             console.log(error)
-            return
+            return response.status(500).json({
+                mensagem: "Erro ao buscar músicas!"
+            })
         }
+
         response.json(data)
     })
 })
 
-//localhost:3000
+app.post("/cadastrar", (request, response) => {
+    const { titulo, artista, genero, ano, duracao } = request.body
+
+    const comandoInsert = "INSERT INTO musicas_gabrielysabreu (titulo, artista, genero, ano, duracao) VALUES (?, ?, ?, ?, ?)"
+
+    sql.query(comandoInsert, [titulo, artista, genero, ano, duracao], (error) => {
+        if (error) {
+            console.log(error)
+            return response.status(500).json({
+                mensagem: "Erro ao cadastrar música!"
+            })
+        }
+
+        response.status(201).json({
+            mensagem: "Música cadastrada com sucesso!"
+        })
+    })
+})
+
 app.listen(3000, () => {
     console.log("Servidor online! http://localhost:3000")
 })
